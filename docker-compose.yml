@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cafe_control
+      POSTGRES_USER: cafe_user
+      POSTGRES_PASSWORD: cafe_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - cafe_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe_user -d cafe_control"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: cafe_user
+      DB_PASSWORD: cafe_password
+      DB_NAME: cafe_control
+      JWT_SECRET: cambia-este-secreto-para-produccion
+      FRONTEND_URL: http://localhost:5173
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_URL: http://localhost:3000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  cafe_data:
