@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cafe-frontend
+  namespace: cafe-control
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cafe-frontend }
+  template:
+    metadata:
+      labels: { app: cafe-frontend }
+    spec:
+      containers:
+        - name: frontend
+          image: cafe-control-frontend:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 5173 }]
+          env:
+            - { name: VITE_API_URL, value: http://localhost:3000/api }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cafe-frontend
+  namespace: cafe-control
+spec:
+  selector: { app: cafe-frontend }
+  ports: [{ port: 5173, targetPort: 5173 }]
+  type: NodePort

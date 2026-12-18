@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cafe-backend
+  namespace: cafe-control
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: cafe-backend }
+  template:
+    metadata:
+      labels: { app: cafe-backend }
+    spec:
+      containers:
+        - name: backend
+          image: cafe-control-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 3000 }]
+          env:
+            - { name: DB_HOST, value: postgres }
+            - { name: DB_PORT, value: "5432" }
+            - { name: DB_USER, value: cafe_user }
+            - { name: DB_PASSWORD, value: cafe_password }
+            - { name: DB_NAME, value: cafe_control }
+            - { name: JWT_SECRET, value: cambia-este-secreto }
+            - { name: FRONTEND_URL, value: "*" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cafe-backend
+  namespace: cafe-control
+spec:
+  selector: { app: cafe-backend }
+  ports: [{ port: 3000, targetPort: 3000 }]
+  type: ClusterIP
